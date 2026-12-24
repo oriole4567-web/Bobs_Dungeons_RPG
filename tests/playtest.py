@@ -10,7 +10,7 @@ for(const c of ['fighter','ranger','wizard']){out[c]=[];for(let g=0;g<N;g++){
  while(!S.over&&S.f<16&&n++<60000){clearTimeout(timer);walk=null;const p=P();
   if(busy()){if(S.fell)click('rise');else if(p.pend)click(pick(['might','tough','agi']));else if(S.loot){const l=S.loot,o=p[l.k];const v=x=>x.s?x.c*(x.s+1)/2+x.e*2:x.a+x.e*1.3;click(v(l)>v(o)?'equip':'sell')}
    else if(S.shop){if(S.wares&&S.wares.sp&&click('bs-'+S.wares.sp))continue;if(S.wares&&S.wares.pt[0]&&R()<.4&&click('bq-'+S.wares.pt[0]))continue;while(p.pots<3&&click('bp'));if(R()<.3&&click('br'))continue;if(p.lives<3)click('bl');if(R()<.5?click('bw'):click('ba'))continue;if(click('bw')||click('ba'))continue;log.push([S.f,p.lv,p.lives,S.turn,S.w+'x'+S.h]);click('down')}
-   else if(S.stair)click('shop');else throw Error('stuck modal');continue}
+   else if(S.rare)click('rare-ok');else if(S.stair)click('shop');else throw Error('stuck modal');continue}
   if(p.hp<p.max*.35&&p.pots){drink();continue}
   const v=seeM();if(p.lives<lv0)dl.push(S.f);lv0=p.lives;
   if(v.length){v.sort((a,b)=>Math.abs(a.x-p.x)+Math.abs(a.y-p.y)-Math.abs(b.x-p.x)-Math.abs(b.y-p.y));const m=v[0],d=Math.abs(m.x-p.x)+Math.abs(m.y-p.y);

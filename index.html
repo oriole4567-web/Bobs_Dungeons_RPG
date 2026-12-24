@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>No stairs up</title>
-<meta name="claude:search" content="A single-player dungeon crawler in the style of tabletop d20 fantasy games and classic roguelikes. The player picks a fighter, ranger or wizard, explores random cloud-covered mazes, fights monsters with d20 rolls, opens chests and finds stairways that only lead down. Spells and potions unlock as you go deeper. Some gear restores health with every step. Pixel sprites on deep teal stone under pale clouds, a lifelike monster portrait between floors, and a log of every run with suggestions.">
+<meta name="claude:search" content="A single-player dungeon crawler in the style of tabletop d20 fantasy games and classic roguelikes. The player picks a fighter, ranger or wizard, explores random cloud-covered mazes, fights monsters with d20 rolls, opens chests and finds stairways that only lead down. Spells and potions unlock as you go deeper, rare potions hide in chests, and swords and spells are animated. Some gear restores health with every step. Pixel sprites on deep teal stone under pale clouds, a lifelike monster portrait between floors, and a log of every run with suggestions.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0c2f30;--deep:#082223;--panel:#134243;--line:#2b6261;--ink:#f3f0df;--soft:#b5cdc3;--mist:#d3e2d8;--red:#e8573a;--gold:#f0c24b}
@@ -15,17 +15,18 @@ button{font:700 16px/1.15 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);
 button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button.go{background:var(--red);border-color:var(--red);color:#1d0a05}
+button{background-image:linear-gradient(#ffffff12,#00000024);box-shadow:inset 0 1px #ffffff1c,0 2px 0 #041617}
 img{image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
 #app{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
-#hud{padding:8px 12px;background:var(--bg);display:grid;gap:5px}
+#hud{padding:8px 12px;background:linear-gradient(#103b3c,var(--bg));display:grid;gap:5px}
 .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 #floor{font-size:24px;white-space:nowrap}#size{color:var(--soft);font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pip{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-variant-numeric:tabular-nums}.pip img{width:18px;height:18px}
-.bar{position:relative;height:20px;background:var(--deep);border-radius:5px;overflow:hidden;flex:1}
-.bar i{position:absolute;inset:0 auto 0 0;background:#b93a24;transition:width .15s}.bar.x i{background:#33756d}
+.bar{position:relative;height:20px;background:var(--deep);border:1px solid #0d3536;border-radius:6px;overflow:hidden;flex:1;box-shadow:inset 0 2px 4px #0008}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#f2714f,#a42f1b);box-shadow:inset 0 1px #ffffff55;transition:width .15s}.bar.x i{background:linear-gradient(#8f74d6,#4c3a8c)}
 .bar b{position:relative;display:block;text-align:center;font-size:14px;line-height:20px}
 #stats{font-size:14px;font-weight:500;color:var(--soft);display:flex;flex-wrap:wrap;gap:0 12px;background:none;border:0;padding:4px 0;min-height:28px;text-align:left}#stats b{color:var(--ink)}
 #stage{position:relative;background:var(--mist);overflow:hidden}
@@ -33,6 +34,8 @@ img{image-rendering:pixelated}
 #mini{position:absolute;right:10px;top:10px;padding:4px;background:var(--deep);border:2px solid var(--line);min-height:0;line-height:0}
 #mini canvas{width:68px;height:68px;display:block}
 #pad{padding:8px 12px 12px;background:var(--bg);display:grid;gap:8px}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px #031415b0;z-index:1}#mini,#foe,#zoom{z-index:2}
+#zoom{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}#zoom button{width:42px;min-height:42px;padding:0;font-size:24px;line-height:1;background-color:#082223d9}
 #foe.low{top:auto;bottom:10px}#foe{position:absolute;left:10px;top:10px;max-width:calc(100% - 112px);padding:7px 10px;background:#082223e8;border-radius:8px;font-size:14px;line-height:1.3;pointer-events:none}#foe b{font-size:15px}#foe span{display:block;color:var(--soft)}#foe i{font-style:normal;font-weight:700;color:var(--ink)}
 #turn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#turn span{background:var(--deep);border-radius:6px;padding:3px 4px;text-align:center;font-size:13px;line-height:1.2;color:var(--soft)}#turn b{display:block;font-size:17px;font-variant-numeric:tabular-nums}#turn .z b{opacity:.4}
 #talk{display:flex;gap:10px;align-items:center;height:52px}
@@ -47,7 +50,7 @@ img{image-rendering:pixelated}
 #b-help{flex:none;width:44px;min-height:36px;padding:0;background:none;border-color:var(--line)}#b-help svg{width:20px;height:20px;display:block;margin:auto;fill:var(--ink)}
 #acts button{padding:4px 6px}#acts small{display:block;font-weight:500;font-size:13px;color:var(--soft)}#acts .go small{color:#3d140a}#acts .warn{background:#b93a24;border-color:#ff8a6b}#acts .warn small{color:#ffd9cc}.bar.low{box-shadow:0 0 0 2px #ff8a6b}
 kbd{display:none}
-@media(min-width:800px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px}#stage{grid-area:1/1/3/2}#hud{grid-area:1/2;padding:20px}#pad{grid-area:2/2;padding:0 20px 20px;grid-template-rows:auto minmax(0,1fr) auto}#foe{left:20px;top:20px;font-size:16px}#foe.low{top:auto;bottom:20px}#foe b{font-size:18px}#talk{height:auto;align-items:flex-end}#mini canvas{width:150px;height:150px}#floor{font-size:34px}}
+@media(min-width:800px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px}#stage{grid-area:1/1/3/2}#hud{grid-area:1/2;padding:20px}#pad{grid-area:2/2;padding:0 20px 20px;grid-template-rows:auto minmax(0,1fr) auto}#foe{left:20px;top:20px;font-size:16px}#hud,#pad{border-left:1px solid var(--line)}#zoom{right:20px;bottom:20px}#foe.low{top:auto;bottom:20px}#foe b{font-size:18px}#talk{height:auto;align-items:flex-end}#mini canvas{width:150px;height:150px}#floor{font-size:34px}}
 @media(max-height:600px) and (max-width:799px){#dpad{grid-template-columns:repeat(3,44px);grid-auto-rows:40px}#ctl{grid-template-columns:140px minmax(0,1fr)}#dpad button,#acts button{min-height:40px}}
 </style>
 <main id="app">
@@ -56,7 +59,7 @@ kbd{display:none}
  <div class="row"><div class="bar"><i id="hpb"></i><b id="hpt"></b></div><div class="bar x"><i id="xpb"></i><b id="xpt"></b></div></div>
  <button id="stats" aria-label="How your numbers are worked out"></button>
 </header>
-<section id="stage"><canvas id="view" aria-label="Dungeon map. Tap a square to walk there."></canvas><button id="mini" aria-label="Open the full map"><canvas id="minic" width="200" height="200"></canvas></button><div id="foe" hidden></div></section>
+<section id="stage"><canvas id="view" aria-label="Dungeon map. Tap a square to walk there."></canvas><button id="mini" aria-label="Open the full map"><canvas id="minic" width="200" height="200"></canvas></button><div id="foe" hidden></div><div id="zoom"><button id="z-in" aria-label="Zoom in">+</button><button id="z-out" aria-label="Zoom out">−</button></div></section>
 <section id="pad">
  <div id="turn" aria-label="What happened in the last turn"></div>
  <div id="talk"><svg id="die" viewBox="0 0 50 50" aria-hidden="true"><path id="dface" d="M25 2 45 13.500V36.500L25 48 5 36.500V13.500Z" fill="#134243" stroke="#b5cdc3" stroke-width="2"/><path d="M25 2 12 33H38ZM5 13.500 12 33 25 48 38 33 45 13.500" fill="none" stroke="#b5cdc3" stroke-opacity=".5"/><text id="dnum" x="25" y="28" fill="#f3f0df">20</text></svg><div id="log" aria-live="polite"></div></div>
@@ -117,6 +120,7 @@ potion:['....kkk','....kbb','....kkk','.....ks','.....ks','....kks','...kss.','.
 chest:['.......','.......','...kkkk','.kkbbbb','.kbobbb','.kbbbbb','.kkkkky','.kSkkky','.kbbkyy','.kbobky','.kbbbkk','.kBbbbb','.kkkkkk','.......'],
 open:['.kkkkkk','.kBBBBB','.kBkkkk','.kBkkkk','.kkkkkk','.kbbbbb','.kkkkkk','.kSkkkk','.kbbbbb','.kbobbb','.kbbbbb','.kBbbbb','.kkkkkk','.......'],
 sword:['......k','.....kw','.....kw','.....kw','.....kw','.....kw','.....kw','.....kw','..kkkkw','..kyyyy','..kkkky','.....kb','.....kb','.....kk'],
+flask:['.......','......k','.....ky','.....ky','....kkk','.....kw','.....kw','...kkrr','..krwrr','.krwrrr','.krrrrr','.krrrrr','..krrrr','...kkkk'],
 scroll:['.......','..kkkkk','.kbwwww','.kbkkkk','..kwwww','..kwwww','..kwwkk','..kwkrr','..kwkrr','..kwwkk','..kwwww','.kbkkkk','.kbwwww','..kkkkk'],
 armour:['.......','..kk..k','.kssk.k','kssssks','ksSssss','kSSsssy','.kkSssy','..kSssy','..kSsss','..kSsss','..kbbbb','..kSsss','..kSSss','..kkkkk']};
 const SPR={};
@@ -154,8 +158,15 @@ const POT={heal:{n:'Healing potion',f:1,c:'#d8432b',t:'Restores half your health
  fire:{n:'Fire flask',f:5,c:'#ff5a1e',t:'Thrown at the nearest foe: burns a 3×3 area',$:1},
  vigor:{n:'Vigor draught',f:8,c:'#f0c24b',t:'+6 maximum health, for good',$:3},
  elixir:{n:'Elixir',f:11,c:'#c99bff',t:'Full health, no poison, every spell ready',$:4}};
-const FX={haste:'Haste',str:'Strength',iron:'Ironbark',stone:'Stoneskin'};
-for(const k in SPELL)mk('s-'+k,ART.scroll,{r:SPELL[k].c});for(const k in POT)mk('p-'+k,ART.potion,{r:POT[k].c});
+const RARE={phoenix:{n:'Phoenix draught',c:'#ff7a2a',t:'The next time you would die, you rise at half health and keep your life'},
+ titan:{n:'Titan’s brew',c:'#e8b43a',t:'+5 hit and +8 damage for 40 turns'},
+ shadow:{n:'Shadow tonic',c:'#7a64b8',t:'Monsters lose track of you for 30 turns, until you strike'},
+ seer:{n:'Seer’s eye',c:'#5ad0ff',t:'Reveals the whole floor, every chest and stairway'},
+ dragon:{n:'Dragon’s blood',c:'#c2182b',t:'+2 armour and +12 maximum health, for good'},
+ time:{n:'Stilled hour',c:'#d9d2ff',t:'Every monster on the floor freezes for 8 turns'}};
+for(const k in RARE)POT[k]={...RARE[k],f:99,rare:1,$:0};
+const FX={haste:'Haste',str:'Strength',iron:'Ironbark',stone:'Stoneskin',titan:'Titan',shadow:'Shadow'};
+for(const k in SPELL)mk('s-'+k,ART.scroll,{r:SPELL[k].c});for(const k in POT)mk('p-'+k,POT[k].rare?ART.flask:ART.potion,{r:POT[k].c});
 let S=null,vis=new Set(),best=0,anim={},floats=[],fade=new Map(),walk=null,timer=0;
 
 /* ---------- map generation ---------- */
@@ -197,7 +208,7 @@ function spawn(f,pos,champ){const hi=Math.min(9,f),lo=f>10?5:Math.max(0,f-4),i=c
 
 /* ---------- state ---------- */
 const I=(x,y)=>y*S.w+x,monAt=(x,y)=>S.mons.find(m=>m.x===x&&m.y===y),seeM=()=>S.mons.filter(m=>vis.has(I(m.x,m.y)));
-const P=()=>S.p,ac=()=>{const p=P();return 10+CLS[p.c].ac+p.arm.a+p.arm.e+p.agi+(p.guard?4:0)+(p.fx?.iron?4:0)+(p.fx?.stone?5:0)},hit=()=>{const p=P();return 4+CLS[p.c].hit+(p.lv>>1)+p.might+p.wpn.e+(p.fx?.str?2:0)},swift=()=>{const h=P().fx?.haste;return Math.min(MAXSW+(h?30:0),P().arm.e*STEP+P().agi*2+(h?40:0))},flat=()=>P().might+P().wpn.e+(P().fx?.str?3:0),need=l=>Math.round(18*Math.pow(l,1.55));
+const P=()=>S.p,ac=()=>{const p=P();return 10+CLS[p.c].ac+p.arm.a+p.arm.e+p.agi+(p.guard?4:0)+(p.dragon||0)*2+(p.fx?.iron?4:0)+(p.fx?.stone?5:0)},hit=()=>{const p=P();return 4+CLS[p.c].hit+(p.lv>>1)+p.might+p.wpn.e+(p.fx?.str?2:0)+(p.fx?.titan?5:0)},swift=()=>{const h=P().fx?.haste;return Math.min(MAXSW+(h?30:0),P().arm.e*STEP+P().agi*2+(h?40:0))},flat=()=>P().might+P().wpn.e+(P().fx?.str?3:0)+(P().fx?.titan?8:0),need=l=>Math.round(18*Math.pow(l,1.55));
 const wt=w=>`${w.n}${w.e?' +'+w.e:''}${w.rg?' of renewal':''}`,regen=()=>(P().wpn.rg||0)+(P().arm.rg||0),n1=v=>String(Math.round(v*10)/10),roll=(c,s)=>{let t=0;while(c--)t+=ri(1,s);return t};
 const dmg=()=>Math.max(1,roll(P().wpn.c,P().wpn.s)+flat());
 function newGame(c){const p={c,lv:1,xp:0,hp:CLS[c].hp,max:CLS[c].hp,might:0,agi:0,coins:0,pots:2,lives:3,shards:0,cd:0,guard:0,poison:0,kills:0,bought:0,pend:0,wpn:{n:'Short sword',c:1,s:6,e:0,v:1},arm:{n:'Padded coat',a:1,e:0,v:0}};
@@ -246,32 +257,33 @@ function pop(x,y,t,c){floats.push({x,y,t,c,at:performance.now()+floats.length*40
 function strike(m,mul=1,sure=0,bonus=0){const r=ri(1,20),tot=r+hit()+bonus,crit=r===20;die(r,crit?'crit':'');m.up=1;L().att++;
  if(!sure&&(r===1||(!crit&&tot<m.ac))){die(r,'miss');say(`You roll ${r}+${hit()+bonus}=${tot} against armour ${m.ac}. Miss.`);pop(m.x,m.y,'miss','#f3f0df');return}
  L().hits++;let d=Math.round(dmg()*mul);if(crit)d+=dmg();wound(m,d);say(`${sure?'':`You roll ${r}+${hit()+bonus}=${tot}. `}${crit?'Critical! ':''}${m.n} takes ${d}.`);if(m.hp<=0)slay(m)}
-function wound(m,d){const q=Math.min(d,Math.max(0,m.hp));tr.dealt+=q;L().dealt+=q;m.hp-=d;m.flash=performance.now();pop(m.x,m.y,d,'#ffe08a')}
+function wound(m,d){if(P().fx?.shadow){delete P().fx.shadow;say('You step out of the shadows.')}const q=Math.min(d,Math.max(0,m.hp));tr.dealt+=q;L().dealt+=q;m.hp-=d;m.flash=performance.now();pop(m.x,m.y,d,'#ffe08a')}
 function slay(m){const p=P();S.mons=S.mons.filter(o=>o!==m);p.kills++;L().kills++;by(m).kills++;p.xp+=m.xp;const c=ri(1,3+S.f*2)*(m.champ?4:1);p.coins+=c;say(`${m.n} falls. +${m.xp} XP, ${c} coins.`);
  if(m.boss)life(m.x,m.y,'The lord’s ember becomes')
  else if(m.champ){p.shards++;if(p.shards>=3){p.shards=0;life(p.x,p.y,'Three soul shards fuse into')}else{say(`You take a soul shard (${p.shards} of 3).`);pop(m.x,m.y,'shard','#8fe0d2')}}
  if(m.tr==='split'&&m.max>7&&!m.champ)for(const[i,j]of shuffle([...D4]).slice(0,2)){const x=m.x+i,y=m.y+j;if(S.g[I(x,y)]&&!monAt(x,y)&&!(x===p.x&&y===p.y)){const h=Math.ceil(m.max/3);S.mons.push({...m,id:uid++,x,y,hp:h,max:h,n:'Slimelet',tr:'',dmg:m.dmg*.6,xp:2})}}
  while(p.xp>=need(p.lv)){p.xp-=need(p.lv);p.lv++;p.max+=CLS[p.c].up;p.hp=Math.min(p.max,p.hp+Math.round(p.max*.4));p.pend++;if(p.lv>=4&&!p.spells.includes('mend')){p.spells.push('mend');say('You remember a healing spell: Mend. Find it under Magic.');ev('learn','Mend')}}}
-function bite(m,far){const p=P(),r=ri(1,20),a=ac();let d=Math.max(1,Math.round(m.dmg*(.7+R()*.6)*(far?.7:1)*(r===20?1.7:1)));L().foeAtt++;if(r===1||(r!==20&&r+m.hit<a)){const st=r!==1&&r+m.hit>=10;if(st){tr.stop+=d;L().stop+=d;by(m).stopped+=d}say(`${m.n} rolls ${r}+${m.hit} against your ${a}. ${st?`Armour blocks ${d}.`:'Miss.'}`);pop(p.x,p.y,r===1?'miss':'blocked','#f3f0df');return}
+function bite(m,far){if(!far)m.lg=performance.now();const p=P(),r=ri(1,20),a=ac();let d=Math.max(1,Math.round(m.dmg*(.7+R()*.6)*(far?.7:1)*(r===20?1.7:1)));L().foeAtt++;if(r===1||(r!==20&&r+m.hit<a)){const st=r!==1&&r+m.hit>=10;if(st){tr.stop+=d;L().stop+=d;by(m).stopped+=d}say(`${m.n} rolls ${r}+${m.hit} against your ${a}. ${st?`Armour blocks ${d}.`:'Miss.'}`);pop(p.x,p.y,r===1?'miss':'blocked','#f3f0df');return}
  p.hp-=d;hurt(d,m.n);L().foeHits++;by(m).took+=d;p.flash=performance.now();pop(p.x,p.y,'-'+d,'#ff8a6b');say(`${m.n} ${far?'spits fire':'hits'} for ${d}.${r===20?' Critical!':''}`);if(m.tr==='poison'&&R()<.35){p.poison=4;say('Poison burns in your veins.')}walk=null}
 function ability(){const p=P(),c=CLS[p.c];if(busy()||p.cd>0)return;walk=null;fresh();
- let t;if(p.c==='fighter'){t=S.mons.filter(m=>Math.max(Math.abs(m.x-p.x),Math.abs(m.y-p.y))===1);if(!t.length){say('No foe is next to you.');return ui()}t.forEach(m=>strike(m,1.5,1))}
+ let t;if(p.c==='fighter'){t=S.mons.filter(m=>Math.max(Math.abs(m.x-p.x),Math.abs(m.y-p.y))===1);if(!t.length){say('No foe is next to you.');return ui()}vfx({k:'swing',x:p.x,y:p.y,a:-1.6,spin:1,c:p.c});t.forEach(m=>strike(m,1.5,1))}
  else{const a=seeM().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(!a){say('No target in sight.');return ui()}
   shot={x0:p.x,y0:p.y,x1:a.x,y1:a.y,c:p.c==='wizard'?'#ff8a3d':'#f6f1de',at:performance.now(),big:p.c==='wizard'};
-  if(p.c==='ranger')strike(a,1.6,0,3);else S.mons.filter(m=>Math.abs(m.x-a.x)<2&&Math.abs(m.y-a.y)<2).forEach(m=>strike(m,1.5,1))}
+  if(p.c==='wizard')vfx({k:'cast',x:p.x,y:p.y,c:'#ff8a3d'});if(p.c==='ranger')strike(a,1.6,0,3);else S.mons.filter(m=>Math.abs(m.x-a.x)<2&&Math.abs(m.y-a.y)<2).forEach(m=>strike(m,1.5,1))}
  L().spec++;p.cd=c.cd+1;endTurn()}
 let shot=null;
-function drink(){const p=P();if(busy())return;if(!p.pots){say('No potions left.');return ui()}if(p.hp>=p.max){say('You are already at full health.');return ui()}p.pots--;fresh();const h=Math.round(p.max*.5),h0=Math.min(h,p.max-p.hp);tr.heal+=h0;L().potion+=h0;L().pots++;p.hp=Math.min(p.max,p.hp+h);p.poison=0;pop(p.x,p.y,'+'+h,'#9be08a');say(`The potion restores ${h} health.`);endTurn()}
+function drink(){const p=P();if(busy())return;if(!p.pots){say('No potions left.');return ui()}if(p.hp>=p.max){say('You are already at full health.');return ui()}p.pots--;fresh();vfx({k:'spark',x:p.x,y:p.y,c:'#ff8a8a'});const h=Math.round(p.max*.5),h0=Math.min(h,p.max-p.hp);tr.heal+=h0;L().potion+=h0;L().pots++;p.hp=Math.min(p.max,p.hp+h);p.poison=0;pop(p.x,p.y,'+'+h,'#9be08a');say(`The potion restores ${h} health.`);endTurn()}
 
 /* ---------- turns ---------- */
 const busy=()=>!S||pic||$('veil').classList.contains('on');
 function step(dx,dy){if(busy())return false;const p=P(),x=p.x+dx,y=p.y+dy,m=monAt(x,y);
- fresh();if(m){walk=null;strike(m);endTurn();return true}
+ fresh();if(m){walk=null;vfx({k:'swing',x:p.x,y:p.y,a:Math.atan2(dy,dx),c:p.c});strike(m);endTurn();return true}
  if(!S.g[I(x,y)]){walk=null;return false}
  slide(p,'p');p.x=x;p.y=y;if(dx)p.face=dx;look();L().moves++;const g=regen();if(g&&p.hp<p.max){const h=Math.min(g,p.max-p.hp);p.hp+=h;tr.heal+=h;L().mend+=h}enter();
  if(!S.stair&&R()*100<swift()){say('Swift! Your armour carries you: free move.');pop(x,y,'swift','#8fe0d2');ui();draw();save();pump()}else endTurn();return true}
 function enter(){const p=P(),o=S.items.find(i=>i.x===p.x&&i.y===p.y&&!i.open);if(!o)return;walk=null;if(o.k==='stairs'){S.stair=1;return}
  o.open=1;L().chests++;const r=R(),f=S.f;
+ if(f>=2&&R()<Math.min(.06,.02+f*.002)){const k=pick(Object.keys(RARE));p.inv[k]=(p.inv[k]||0)+1;S.rare=k;ev('find','Rare: '+RARE[k].n);pop(p.x,p.y,'Rare!','#f0c24b');vfx({k:'spark',x:p.x,y:p.y,c:'#f0c24b'});return}
  if(r<.3){const c=ri(6,14)+f*ri(3,6);p.coins+=c;say(`The chest holds ${c} coins.`);pop(p.x,p.y,'+'+c,'#f0c24b')}
  else if(r<.45){p.pots++;say('The chest holds a healing potion.');pop(p.x,p.y,'potion','#ff9a80')}
  else if(r<.6&&treasure()){}
@@ -283,7 +295,7 @@ function treasure(){const p=P(),sp=openSp(),pt=openPt();if(sp.length&&(R()<.45||
 /* ---------- magic ---------- */
 const near=(a,b)=>Math.hypot(a.x-P().x,a.y-P().y)-Math.hypot(b.x-P().x,b.y-P().y),spw=()=>{const p=P();return Math.round((p.c==='wizard'?1.4:1)*(roll(2,6)+S.f*.9+p.lv*.3))};
 function magicList(){const p=P(),v=seeM().length,o=[{id:'p-heal',n:POT.heal.n,t:POT.heal.t,tag:'×'+p.pots,ok:p.pots>0}];
- for(const k in POT)if(k!=='heal'&&p.inv[k])o.push({id:'p-'+k,n:POT[k].n,t:POT[k].t,tag:'×'+p.inv[k],ok:k!=='fire'||v});
+ for(const k in POT)if(k!=='heal'&&p.inv[k])o.push({id:'p-'+k,n:POT[k].n,t:(POT[k].rare?'Rare. ':'')+POT[k].t,tag:'×'+p.inv[k],ok:k!=='fire'||v});
  for(const k of p.spells){const c=p.sc[k]||0;o.push({id:'s-'+k,n:SPELL[k].n,t:SPELL[k].t,tag:c?`in ${c}`:'ready',ok:!c})}return o}
 function magic(){if(busy())return;const o=magicList(),p=P(),nx=Object.keys(SPELL).find(k=>SPELL[k].f>S.f&&!p.spells.includes(k));
  show(`<h2 id="ttl">Magic</h2>${o.map((m,i)=>opt('m-'+m.id,m.id==='p-heal'?'potion':m.id,`${i<9?`<kbd>${i+1}</kbd> `:''}${m.n}`,m.t,m.tag,m.ok?'':'disabled')).join('')}
@@ -293,27 +305,32 @@ function quaff(k){const p=P();if(busy()||!p.inv[k])return;walk=null;fresh();cons
  if(k==='fire'){const a=seeM().sort(near)[0];if(!a){say('No target in sight.');return ui()}shot={x0:p.x,y0:p.y,x1:a.x,y1:a.y,c:'#ff5a1e',at:performance.now(),big:1};[...S.mons].filter(m=>Math.abs(m.x-a.x)<2&&Math.abs(m.y-a.y)<2).forEach(m=>{wound(m,Math.round(spw()*1.1));if(m.hp<=0)slay(m)});say('The flask bursts into flame.')}
  else if(k==='vigor'){p.max+=6;p.hp+=6;say('Vigor floods you: +6 maximum health.')}
  else if(k==='elixir'){tr.heal+=p.max-p.hp;p.hp=p.max;p.poison=0;p.sc={};p.cd=0;say('The elixir restores everything.')}
- else{p.fx[k]={haste:40,str:30,iron:30}[k];say(`${f.n}: ${f.t.split(' for')[0]}.`)}
- pop(p.x,p.y,f.n.split(' ')[0],f.c);p.inv[k]--;if(!p.inv[k])delete p.inv[k];ev('drink',f.n);endTurn()}
+ else if(k==='phoenix'){p.ward=(p.ward||0)+1;say('A warm ember settles in your chest.')}
+ else if(k==='dragon'){p.dragon=(p.dragon||0)+1;p.max+=12;p.hp+=12;say('Dragon’s blood: +2 armour and +12 health, for good.')}
+ else if(k==='seer'){S.seen.fill(1);lastm={};say('The whole floor opens to your mind.');vfx({k:'ring',x:p.x,y:p.y,r:30,c:f.c})}
+ else if(k==='time'){S.mons.forEach(m=>m.frz=8);say('Time stops for everything but you.');vfx({k:'ring',x:p.x,y:p.y,r:20,c:f.c,w:2})}
+ else{p.fx[k]={haste:40,str:30,iron:30,titan:40,shadow:30}[k];say(`${f.n}: ${f.t.split(' for')[0]}.`)}
+ vfx({k:'spark',x:p.x,y:p.y,c:f.c});pop(p.x,p.y,f.n.split(' ')[0],f.c);p.inv[k]--;if(!p.inv[k])delete p.inv[k];ev('drink',f.n);endTurn()}
 function cast(k){const p=P(),s=SPELL[k];if(busy()||!p.spells.includes(k)||p.sc[k])return;walk=null;fresh();const v=seeM().sort(near),hit1=(m,d)=>{wound(m,d);if(m.hp<=0)slay(m)};
  if(['bolt','drain','meteor'].includes(k)&&!v.length){say('No target in sight.');return ui()}
- if(k==='mend'){const h=Math.min(p.max-p.hp,Math.round(p.max*.25));p.hp+=h;tr.heal+=h;p.poison=0;pop(p.x,p.y,'+'+h,'#9be08a')}
- else if(k==='reveal'){let n=0;for(let y=-18;y<=18;y++)for(let x=-18;x<=18;x++){const a=p.x+x,b=p.y+y;if(a>=0&&b>=0&&a<S.w&&b<S.h&&x*x+y*y<=324&&!S.seen[I(a,b)]){S.seen[I(a,b)]=1;n++}}const st=S.items.some(o=>o.k==='stairs'&&Math.hypot(o.x-p.x,o.y-p.y)<=18);say(st?'The cloud parts. A stairway shows nearby.':'The cloud parts.');lastm={}}
+ if(k==='mend'){vfx({k:'spark',x:p.x,y:p.y,c:s.c});const h=Math.min(p.max-p.hp,Math.round(p.max*.25));p.hp+=h;tr.heal+=h;p.poison=0;pop(p.x,p.y,'+'+h,'#9be08a')}
+ else if(k==='reveal'){vfx({k:'ring',x:p.x,y:p.y,r:18,c:s.c});let n=0;for(let y=-18;y<=18;y++)for(let x=-18;x<=18;x++){const a=p.x+x,b=p.y+y;if(a>=0&&b>=0&&a<S.w&&b<S.h&&x*x+y*y<=324&&!S.seen[I(a,b)]){S.seen[I(a,b)]=1;n++}}const st=S.items.some(o=>o.k==='stairs'&&Math.hypot(o.x-p.x,o.y-p.y)<=18);say(st?'The cloud parts. A stairway shows nearby.':'The cloud parts.');lastm={}}
  else if(k==='blink'){const c=[];for(let i=0;i<S.g.length;i++){const x=i%S.w,y=i/S.w|0,d=Math.abs(x-p.x)+Math.abs(y-p.y);if(S.g[i]&&S.seen[i]&&d>=6&&d<=30&&!S.mons.some(m=>Math.abs(m.x-x)+Math.abs(m.y-y)<5)&&!S.items.some(o=>o.k==='stairs'&&o.x===x&&o.y===y))c.push(i)}
-  if(!c.length){say('There is nowhere safe to blink to.');return ui()}const i=pick(c);pop(p.x,p.y,'blink',s.c);p.x=i%S.w;p.y=i/S.w|0;anim={};look()}
- else if(k==='frost'){const t=S.mons.filter(m=>Math.max(Math.abs(m.x-p.x),Math.abs(m.y-p.y))<=2);if(!t.length){say('No foe close enough.');return ui()}t.forEach(m=>{m.frz=2;m.up=1;hit1(m,Math.round(spw()*.4))})}
- else if(k==='bolt'){shot={x0:p.x,y0:p.y,x1:v[0].x,y1:v[0].y,c:s.c,at:performance.now()};v.slice(0,3).forEach(m=>{m.up=1;hit1(m,spw())})}
- else if(k==='stone')p.fx.stone=9;
- else if(k==='drain'){const m=v[0],d=spw(),h=Math.min(p.max-p.hp,Math.round(Math.min(d,m.hp)*.5));m.up=1;shot={x0:m.x,y0:m.y,x1:p.x,y1:p.y,c:s.c,at:performance.now()};hit1(m,d);p.hp+=h;tr.heal+=h}
- else if(k==='meteor'){v.forEach(m=>{m.up=1;hit1(m,Math.round(spw()*.9))})}
- say(`You cast ${s.n}.`);p.sc[k]=Math.round(s.cd*(p.c==='wizard'?.7:1))+1;L().casts=(L().casts||0)+1;ev('cast',s.n);endTurn()}
+  if(!c.length){say('There is nowhere safe to blink to.');return ui()}const i=pick(c);vfx({k:'ring',x:p.x,y:p.y,r:1.2,c:s.c,in:1,w:3});pop(p.x,p.y,'blink',s.c);p.x=i%S.w;p.y=i/S.w|0;anim={};look();vfx({k:'spark',x:p.x,y:p.y,c:s.c})}
+ else if(k==='frost'){const t=S.mons.filter(m=>Math.max(Math.abs(m.x-p.x),Math.abs(m.y-p.y))<=2);if(!t.length){say('No foe close enough.');return ui()}vfx({k:'ring',x:p.x,y:p.y,r:2.6,c:'#bff4ec',w:3});t.forEach(m=>{m.frz=2;m.up=1;hit1(m,Math.round(spw()*.4))})}
+ else if(k==='bolt'){vfx({k:'bolt',x:p.x,y:p.y,pts:v.slice(0,3).map(m=>[m.x,m.y]),c:s.c});v.slice(0,3).forEach(m=>{m.up=1;hit1(m,spw())})}
+ else if(k==='stone'){p.fx.stone=9;vfx({k:'ring',x:p.x,y:p.y,r:1,c:s.c,in:1,w:3})}
+ else if(k==='drain'){vfx({k:'stream',x:v[0].x,y:v[0].y,tx:p.x,ty:p.y,c:s.c});const m=v[0],d=spw(),h=Math.min(p.max-p.hp,Math.round(Math.min(d,m.hp)*.5));m.up=1;shot={x0:m.x,y0:m.y,x1:p.x,y1:p.y,c:s.c,at:performance.now()};hit1(m,d);p.hp+=h;tr.heal+=h}
+ else if(k==='meteor'){v.forEach((m,i)=>vfx({k:'meteor',x:m.x,y:m.y,delay:i*90}));v.forEach(m=>{m.up=1;hit1(m,Math.round(spw()*.9))})}
+ vfx({k:'cast',x:p.x,y:p.y,c:s.c});say(`You cast ${s.n}.`);p.sc[k]=Math.round(s.cd*(p.c==='wizard'?.7:1))+1;L().casts=(L().casts||0)+1;ev('cast',s.n);endTurn()}
 function slide(o,k){anim[k]={x:o.x,y:o.y,at:performance.now()}}
 function endTurn(){const p=P();S.turn++;const l=L(),now=Date.now();l.turns++;l.sec+=Math.min(10,(now-(clock||now))/1e3);clock=now;if(p.cd)p.cd--;for(const k in p.sc)if(--p.sc[k]<=0)delete p.sc[k];for(const k in p.fx)if(--p.fx[k]<=0){delete p.fx[k];say(FX[k]+' wears off.')}if(p.poison){p.poison--;const d=1+(S.f>>1);p.hp-=d;hurt(d,'Poison');pop(p.x,p.y,'-'+d,'#b6e07a')}else if(p.hp>0){const h=Math.min(p.max/300,p.max-p.hp);p.hp+=h;tr.heal+=h};
  if(!S.stair&&p.hp>0){const d=flood(S.g,S.w,I(p.x,p.y),16);for(const m of[...S.mons])if(p.hp>0)foe(m,d);
  if(S.turn%70===0&&S.mons.length<50){const c=[];for(let i=0;i<S.g.length;i++)if(S.g[i]&&!vis.has(i)&&(d[i]<0||d[i]>9)&&!monAt(i%S.w,i/S.w|0))c.push(i);if(c.length){const i=pick(c),m=spawn(S.f,{x:i%S.w,y:i/S.w|0});m.xp=Math.ceil(m.xp/2);S.mons.push(m)}}}
- p.guard=0;if(p.hp<=0){p.hp=0;p.lives--;walk=null;l.deaths++;ev('death',`Killed by ${p.last}. ${p.pots} potions, ${p.coins} coins, armour ${ac()}, level ${p.lv}. ${p.lives} lives left.`);S.L.kb[p.last]=(S.L.kb[p.last]||0)+1;S.L.pd.push(p.pots);if(p.lives<1){S.over=1;S.L.end='dead'}else S.fell=1;keep()}if(p.hp>0)l.low=Math.min(l.low,Math.round(100*p.hp/p.max));
+ p.guard=0;if(p.hp<=0&&p.ward){p.ward--;p.hp=Math.round(p.max/2);p.poison=0;say('The phoenix ember flares. You rise at half health.');pop(p.x,p.y,'Phoenix','#ff7a2a');vfx({k:'ring',x:p.x,y:p.y,r:2,c:'#ff7a2a',w:3});ev('drink','Phoenix draught saved you')}
+ if(p.hp<=0){p.hp=0;p.lives--;walk=null;l.deaths++;ev('death',`Killed by ${p.last}. ${p.pots} potions, ${p.coins} coins, armour ${ac()}, level ${p.lv}. ${p.lives} lives left.`);S.L.kb[p.last]=(S.L.kb[p.last]||0)+1;S.L.pd.push(p.pots);if(p.lives<1){S.over=1;S.L.end='dead'}else S.fell=1;keep()}if(p.hp>0)l.low=Math.min(l.low,Math.round(100*p.hp/p.max));
  ui();draw();save();pump()}
-function foe(m,d){if(m.frz){m.frz--;return}const p=P(),near=()=>Math.abs(m.x-p.x)+Math.abs(m.y-p.y)===1,i=()=>I(m.x,m.y),seen=vis.has(i());
+function foe(m,d){if(m.frz){m.frz--;return}if(P().fx?.shadow){m.up=0;if(R()<.25){const[a,b]=pick(D4);go(m,m.x+a,m.y+b)}return}const p=P(),near=()=>Math.abs(m.x-p.x)+Math.abs(m.y-p.y)===1,i=()=>I(m.x,m.y),seen=vis.has(i());
  if(!m.up){if(seen&&R()<.75)m.up=1;else{if(R()<.25){const[a,b]=pick(D4);go(m,m.x+a,m.y+b)}return}}
  if(Math.abs(m.x-p.x)+Math.abs(m.y-p.y)>18){m.up=0;return}
  if(near())return bite(m);
@@ -357,6 +374,7 @@ function pump(){if(!S)return start();const p=P();hide();
  if(S.over)show(`<h2 id="ttl">Your last life is spent</h2><p>You reached <b>floor ${S.f}</b> as a level ${p.lv} ${CLS[p.c].n.toLowerCase()} and slew <b>${p.kills}</b> monsters. Deepest ever: floor ${best}.</p><button class="go" data-a="again">Begin a new descent</button><button data-a="log">See this game’s log and suggestions</button>`);
  else if(S.fell)show(`<h2 id="ttl">You fall</h2><p>An ember of life pulls you back to where you entered this floor, fully healed. You drop half your coins (<b>${p.coins>>1}</b>). Monsters stay as they are.</p><p>Lives left: <b>${p.lives}</b></p><button class="go" data-a="rise">Rise again</button>`);
  else if(p.pend)show(`<h2 id="ttl">Level ${p.lv-p.pend+1}</h2><p>You gain ${CLS[p.c].up} health. Choose one more boon.</p>${opt('might','sword','Might','+1 to hit and +1 damage')}${opt('tough','life','Toughness',`+${6+p.lv} maximum health`)}${opt('agi','armour','Agility','+1 armour and +2% bonus move')}`);
+ else if(S.rare){const k=S.rare;show(`<h2 id="ttl">A rare find</h2>${opt('rare-ok','p-'+k,RARE[k].n,RARE[k].t,'rare')}<p>Rare potions are only found in chests. This one is waiting in your Magic bag.</p><button class="go" data-a="rare-ok">Keep it</button>`)}
  else if(S.loot){const l=S.loot,c=p[l.k],d=score(l)-score(c),v=Math.abs(d)<.3?'about the same':d>0?'better':'worse';show(`<h2 id="ttl">${wt(l)}</h2><p>Compared with your ${wt(c).toLowerCase()}, this is <b>${v}</b>.</p>${opt('equip',l.k==='wpn'?'sword':'armour','Equip it',desc(l)+`. Sell your old one for ${worth(c)}.`,v==='better'?'better':v==='worse'?'worse':'')}${opt('sell','coin','Sell it',`Keep your ${wt(c).toLowerCase()}: ${desc(c)}.`,'+'+worth(l))}`)}
  else if(S.shop){const c=price(),b=(id,s,t,d,v,no)=>opt(id,s,t,d,no||v+' coins',no||p.coins<v?'disabled':'');
   show(`<h2 id="ttl">The landing</h2><p>A peddler waits between floors. You carry <b>${p.coins} coins</b>.</p>${b('bw','sword','Sharpen weapon',`${wt(p.wpn)} to +${p.wpn.e+1}: better hits and damage`,c.w,p.wpn.e>=10&&'Max')}${b('ba','armour','Reinforce armour',`${wt(p.arm)} to +${p.arm.e+1}: ${Math.min(MAXSW,swift()+STEP)}% bonus move`,c.a,p.arm.e>=10&&'Max')}${b('br','shard','Renewal rune',`Armour heals ${n1((p.arm.rg||0)+.2)} health with every move`,c.r,(p.arm.rg||0)>=2&&'Max')}${shopMagic(b)}${b('bp','potion','Healing potion',`Restores half your health. You have ${p.pots}.`,c.p)}${b('bl','life','Extra life',`You have ${p.lives} of ${MAXL}. The price climbs each time.`,c.l,p.lives>=MAXL&&'Full')}<button class="go" data-a="down">Go down to floor ${S.f+1}</button>`)}
@@ -404,8 +422,8 @@ function help(){if(busy())return;const p=P();show(`<h2 id="ttl">How to survive</
 <h3>Move</h3><p>One square per turn. Each + on your armour gives a ${STEP}% chance of a free extra square. Monsters’ armour works the same way. Tap any uncovered square to walk there. Explore walks to unseen places and chests, and once the floor is fully explored it takes you to the nearest stairway.</p>
 <h3>Fight</h3><p>Walk into a monster. You roll a 20-sided die plus your hit bonus, and need to match its armour. A 20 is a critical, a 1 always misses. <b>${CLS[p.c].ab}</b> recharges in ${CLS[p.c].cd} turns. <b>Guard</b> gives +4 armour for a turn, or rests when no foe is in sight.</p>
 <h3>Grow</h3><p>Kills give XP, and each level gives a boon. Chests hold gear, coins and potions. Gear <b>of renewal</b> heals you a little with every move. A peddler between floors adds + to your weapon and armour.</p>
-<h3>Magic</h3><p>The Magic button holds your potions and spells. Spells cost a turn and then recharge. You learn Mend at level 4. Other spell scrolls and new potions turn up in chests and at the peddler from floor 2 on, stronger the deeper you go.</p><p>When your health drops below 35%, the Magic button turns red and drinks a healing potion in one tap.</p><h3>Lives</h3><p>You can hold up to 5 lives. Crowned champions drop soul shards, and 3 make a life. Every fifth floor has a lord who gives a whole life. The peddler sells them too. With 5 already, a new life turns into coins.</p>
-<p>Keyboard: arrows or WASD, space to guard, F for ${CLS[p.c].ab.toLowerCase()}, Q for magic, H to drink a healing potion, 1 to 9 to use magic directly, E to explore, M for map, R for these rules, N for your numbers, L for the log.</p>
+<h3>Magic</h3><p>The Magic button holds your potions and spells. Spells cost a turn and then recharge. You learn Mend at level 4. Other spell scrolls and new potions turn up in chests and at the peddler from floor 2 on, stronger the deeper you go. Now and then a chest holds a <b>rare potion</b>: Phoenix draught, Titan’s brew, Shadow tonic, Seer’s eye, Dragon’s blood or Stilled hour. These are never sold.</p><p>When your health drops below 35%, the Magic button turns red and drinks a healing potion in one tap.</p><h3>Lives</h3><p>You can hold up to 5 lives. Crowned champions drop soul shards, and 3 make a life. Every fifth floor has a lord who gives a whole life. The peddler sells them too. With 5 already, a new life turns into coins.</p>
+<p>Keyboard: arrows or WASD, space to guard, F for ${CLS[p.c].ab.toLowerCase()}, Q for magic, H to drink a healing potion, 1 to 9 to use magic directly, E to explore, M for map, + and − or the mouse wheel to zoom, R for these rules, N for your numbers, L for the log.</p>
 <div class="two"><button data-a="quit">Abandon run</button><button class="go" data-a="x">Back to the dark</button></div>`)}
 function bigmap(){if(busy())return;show(`<h2 id="ttl">Floor ${S.f}</h2><canvas id="big"></canvas><p>Tap a place you have seen to walk there. Red is you, gold is a stairway, brown is a chest.</p><button class="go" data-a="x">Close</button>`);openMap=1;const c=$('big'),k=Math.max(4,Math.floor(900/Math.max(S.w,S.h)));c.width=S.w*k;c.height=S.h*k;c.style.maxHeight='62vh';c.style.objectFit='contain';plot(c,k,0,0);
  c.onclick=e=>{const r=c.getBoundingClientRect(),z=Math.min(r.width/S.w,r.height/S.h),x=Math.floor((e.clientX-r.left-(r.width-S.w*z)/2)/z),y=Math.floor((e.clientY-r.top-(r.height-S.h*z)/2)/z);hide();travel(x,y)}}
@@ -424,7 +442,7 @@ $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!
  if(a==='equip'&&score(S.loot)<score(p[S.loot.k])-.3&&!b.dataset.s){b.dataset.s=1;b.querySelector('span').innerHTML=`Are you sure?<small>It is worse than your ${esc(wt(p[S.loot.k]).toLowerCase())}. Tap again to equip it anyway.</small>`;return}
  if(a==='equip'){const l=S.loot;p.coins+=worth(p[l.k]);p[l.k]=l;S.loot=null;say(`You equip the ${wt(l).toLowerCase()}.`)}
  if(a==='sell'){p.coins+=worth(S.loot);S.loot=null}
- if(a==='stay')S.stair=0;if(a==='shop'){S.stair=0;S.shop=1;S.wares=null}
+ if(a==='rare-ok')S.rare=null;if(a==='stay')S.stair=0;if(a==='shop'){S.stair=0;S.shop=1;S.wares=null}
  const c=S.shop&&price();if(a==='bw')p.coins-=c.w,p.wpn.e++;if(a==='ba')p.coins-=c.a,p.arm.e++;if(a==='br')p.coins-=c.r,p.arm.rg=Math.round(((p.arm.rg||0)+.2)*10)/10;if(a==='bp')p.coins-=c.p,p.pots++;if(c&&a[0]==='b'&&{bw:1,ba:1,br:1,bp:1,bl:1}[a])ev('buy',{bw:'weapon +1',ba:'armour +1',br:'renewal rune',bp:'potion',bl:'extra life'}[a]+` for ${c[a[1]]}`);if(a==='bl'&&p.lives<MAXL)p.coins-=c.l,p.lives++,p.bought++;
  if(a==='down'){S.shop=0;hide();return descend(S.f+1)}
  const y=$('veil').scrollTop;ui();draw();save();pump();$('veil').scrollTop=y});
@@ -432,7 +450,7 @@ $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!
 /* ---------- interface ---------- */
 function ui(){if(!S)return;const p=P(),c=CLS[p.c];$('floor').textContent='Floor '+S.f;$('size').textContent=`${S.w}×${S.h} ${S.shape}`;$('lives').textContent=p.lives;$('shards').textContent=p.shards+'/3';$('coins').textContent=p.coins;
  $('hpb').style.width=100*p.hp/p.max+'%';$('hpt').textContent=`${Math.ceil(p.hp)} / ${p.max} health`;$('xpb').style.width=100*p.xp/need(p.lv)+'%';$('xpt').textContent=`Level ${p.lv}`;
- $('stats').innerHTML=`<span>Armour <b>${ac()}</b></span><span>Hit <b>+${hit()}</b></span><span>Damage <b>${p.wpn.c}d${p.wpn.s}${flat()?'+'+flat():''}</b></span><span>Bonus move <b>${swift()}%</b></span>${regen()?`<span>Heal <b>${n1(regen())}/move</b></span>`:''}${Object.entries(p.fx).map(([k,v])=>`<span>${FX[k]} <b>${v}</b></span>`).join('')}`;
+ $('stats').innerHTML=`<span>Armour <b>${ac()}</b></span><span>Hit <b>+${hit()}</b></span><span>Damage <b>${p.wpn.c}d${p.wpn.s}${flat()?'+'+flat():''}</b></span><span>Bonus move <b>${swift()}%</b></span>${regen()?`<span>Heal <b>${n1(regen())}/move</b></span>`:''}${p.ward?'<span>Phoenix <b>ready</b></span>':''}${Object.entries(p.fx).map(([k,v])=>`<span>${FX[k]} <b>${v}</b></span>`).join('')}`;
  $('turn').innerHTML=[[tr.dealt,'dealt','#f0c24b'],[tr.took,'taken','#ff8a6b'],[tr.stop,'blocked','#8fe0d2'],[tr.heal,'healed','#9be08a']].map(([v,t,c])=>`<span class="${v>=.05?'':'z'}"><b style="color:${c}">${n1(v)}</b>${t}</span>`).join('');
  const fo=seeM().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];$('foe').hidden=!fo;focus=fo?fo.id:0;if(fo)$('foe').className=fo.y<=p.y?'low':'';if(fo)$('foe').innerHTML=`<b>${fo.n}</b> ${Math.max(0,Math.ceil(fo.hp))}/${fo.max} health<span>You hit <i>${P100(pct(fo))}</i> for <i>${Math.max(1,p.wpn.c+flat())}–${p.wpn.c*p.wpn.s+flat()}</i></span><span>It hits <i>${P100(foePct(fo))}</i> for <i>${Math.max(1,Math.round(fo.dmg*.7))}–${Math.max(1,Math.round(fo.dmg*1.3))}</i> (guard: ${P100(foePct(fo,4))})</span>`;
  $('log').replaceChildren(...S.msg.slice(-30).map(t=>Object.assign(document.createElement('p'),{textContent:t})));
@@ -445,31 +463,41 @@ for(const t of['pointerup','pointercancel','blur'])addEventListener(t,stop);
 $('dpad').addEventListener('contextmenu',e=>e.preventDefault());
 $('g').onclick=()=>walk?(walk=null):wait();$('b-abil').onclick=ability;$('b-pot').onclick=()=>$('b-pot').classList.contains('warn')?drink():magic();$('b-exp').onclick=explore;$('b-help').onclick=help;$('stats').onclick=nums;$('mini').onclick=bigmap;
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if($('veil').classList.contains('on')){if(e.key==='Escape'&&S&&$('card').querySelector('[data-a=x],[data-a=stay]'))$('card').querySelector('[data-a=x],[data-a=stay]').click();return}
- const k=e.key.toLowerCase(),d={arrowup:'u',w:'u',arrowdown:'d',s:'d',arrowleft:'l',a:'l',arrowright:'r',d:'r'}[k];if(d){e.preventDefault();walk=null;step(...DIR[d])}else if(k===' '){e.preventDefault();wait()}else if(k==='f')ability();else if(k==='q')magic();else if(k==='h')drink();else if(/^[1-9]$/.test(k)){const o=magicList()[+k-1];if(o&&o.ok)useMagic(o.id)}else if(k==='e')explore();else if(k==='m')bigmap();else if(k==='n')nums();else if(k==='r'||k==='?')help();else if(k==='l')book()});
+ const k=e.key.toLowerCase(),d={arrowup:'u',w:'u',arrowdown:'d',s:'d',arrowleft:'l',a:'l',arrowright:'r',d:'r'}[k];if(d){e.preventDefault();walk=null;step(...DIR[d])}else if(k===' '){e.preventDefault();wait()}else if(k==='f')ability();else if(k==='q')magic();else if(k==='h')drink();else if(/^[1-9]$/.test(k)){const o=magicList()[+k-1];if(o&&o.ok)useMagic(o.id)}else if(k==='e')explore();else if(k==='m')bigmap();else if(k==='n')nums();else if(k==='r'||k==='?')help();else if(k==='+'||k==='=')setZoom(zoom+1);else if(k==='-'||k==='_')setZoom(zoom-1);else if(k==='l')book()});
 $('view').addEventListener('pointerdown',e=>{if(!S)return;const r=$('view').getBoundingClientRect(),t=T/DPR;travel(Math.floor((e.clientX-r.left-r.width/2)/t+P().x+.5),Math.floor((e.clientY-r.top-r.height/2)/t+P().y+.5))});
 
 /* ---------- drawing ---------- */
 const cv=$('view'),G=cv.getContext('2d');let T=48,DPR=1,raf=0;
 const [cloud,tuft]=[0,1].map(hi=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');const a=(f,x,y,r)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()};if(hi){a('#bfd4c9',50,54,36);a('#e4ede4',47,48,36);a('#d3e2d8',52,57,34)}else{a('#aec8bc',48,52,42);a('#d3e2d8',46,47,40)}return c});
-const ro=new ResizeObserver(()=>{const r=$('stage').getBoundingClientRect();DPR=Math.min(3,devicePixelRatio||1);cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);T=16*Math.max(1,Math.round(cl(Math.min(r.width/10.5,r.height/9),30,56)*DPR/16));draw()});ro.observe($('stage'));
+let zoom=0;try{zoom=+localStorage.getItem('nsu-zoom')||0}catch(e){}
+const fit=()=>{const r=$('stage').getBoundingClientRect();DPR=Math.min(3,devicePixelRatio||1);cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);
+ const base=r.width>=700?cl(Math.min(r.width/28,r.height/18),26,40):cl(Math.min(r.width/10.5,r.height/9),30,56);T=8*cl(Math.round(base*DPR*1.2**zoom/8),2,60);lastm={};draw()};
+const ro=new ResizeObserver(fit);ro.observe($('stage'));
+function setZoom(z){zoom=cl(z,-4,4);try{localStorage.setItem('nsu-zoom',zoom)}catch(e){}fit()}
+$('z-in').onclick=()=>setZoom(zoom+1);$('z-out').onclick=()=>setZoom(zoom-1);
+let wz=0;cv.addEventListener('wheel',e=>{e.preventDefault();wz+=e.deltaY;if(Math.abs(wz)>60){setZoom(zoom+(wz<0?1:-1));wz=0}},{passive:false});
 const hash=(x,y)=>{let h=x*374761393+y*668265263;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967296};
 function pos(o,k,now){const a=anim[k];if(!a||calm)return[o.x,o.y];const t=(now-a.at)/95;if(t>=1){delete anim[k];return[o.x,o.y]}return[a.x+(o.x-a.x)*t,a.y+(o.y-a.y)*t]}
 function draw(){if(!raf)raf=requestAnimationFrame(frame)}
 function frame(now){raf=0;const W=cv.width,H=cv.height;G.imageSmoothingEnabled=false;G.fillStyle='#d3e2d8';G.fillRect(0,0,W,H);if(!S)return;
  const p=P(),[px,py]=pos(p,'p',now),ox=Math.round(W/2-(px+.5)*T),oy=Math.round(H/2-(py+.5)*T),u=T/16,h=HUE[Math.floor((S.f-1)/2)%HUE.length];
  const x0=Math.floor(-ox/T)-1,y0=Math.floor(-oy/T)-1,x1=Math.ceil((W-ox)/T)+1,y1=Math.ceil((H-oy)/T)+1,seen=(x,y)=>x>=0&&y>=0&&x<S.w&&y<S.h&&S.seen[I(x,y)],fl=(x,y)=>y<S.h&&S.g[I(x,y)];
- for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){if(!seen(x,y))continue;const X=ox+x*T,Y=oy+y*T,r=hash(x,y);
+ const tor=[];for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){if(!seen(x,y))continue;const X=ox+x*T,Y=oy+y*T,r=hash(x,y);
   if(S.g[I(x,y)]){G.fillStyle=(x+y)%2?h[0]:h[1];G.fillRect(X,Y,T,T);G.fillStyle='#00000026';G.fillRect(X,Y+15*u,T,u);G.fillRect(X+15*u,Y,u,T);if(r<.22){const q=X+(2+r*28|0)*u,v=r*50&1?1:-1;G.fillRect(q+(v>0?0:4)*u,Y+4*u,2*u,u);G.fillRect(q+(v>0?2:3)*u,Y+5*u,u,2*u);G.fillRect(q+(v>0?3:1)*u,Y+7*u,2*u,u)}else if(r>.9){G.fillStyle='#ffffff1f';G.fillRect(X+4*u,Y+9*u,2*u,u);G.fillRect(X+9*u,Y+4*u,u,u)}
-   if(y&&!S.g[I(x,y-1)]){G.fillStyle='#00000038';G.fillRect(X,Y,T,3*u)}}
-  else if(fl(x,y+1)){G.fillStyle=h[2];G.fillRect(X,Y,T,5*u);G.fillStyle=h[3];G.fillRect(X,Y+5*u,T,11*u);G.fillStyle=h[4];G.fillRect(X,Y+5*u,T,u);G.fillRect(X,Y+10*u,T,u);G.fillRect(X,Y+15*u,T,u);G.fillRect(X+5*u,Y+6*u,u,4*u);G.fillRect(X+13*u,Y+6*u,u,4*u);G.fillRect(X+9*u,Y+11*u,u,4*u);if(r<.12&&vis.has(I(x,y))){G.fillStyle='#7a4a2d';G.fillRect(X+7*u,Y+8*u,2*u,5*u);G.fillStyle='#e8573a';G.fillRect(X+6*u,Y+5*u,4*u,3*u);G.fillStyle='#f0c24b';G.fillRect(X+7*u,Y+4*u,2*u,3*u)}}
+   if(y&&!S.g[I(x,y-1)]){G.fillStyle='#00000038';G.fillRect(X,Y,T,3*u)}if(!S.g[I(x-1,y)]){G.fillStyle='#00000026';G.fillRect(X,Y,2*u,T)}if(!S.g[I(x+1,y)]){G.fillStyle='#0000001a';G.fillRect(X+14*u,Y,2*u,T)}}
+  else if(fl(x,y+1)){G.fillStyle=h[2];G.fillRect(X,Y,T,5*u);G.fillStyle=h[3];G.fillRect(X,Y+5*u,T,11*u);G.fillStyle=h[4];G.fillRect(X,Y+5*u,T,u);G.fillRect(X,Y+10*u,T,u);G.fillRect(X,Y+15*u,T,u);G.fillRect(X+5*u,Y+6*u,u,4*u);G.fillRect(X+13*u,Y+6*u,u,4*u);G.fillRect(X+9*u,Y+11*u,u,4*u);if(r<.12&&vis.has(I(x,y))){tor.push([X+8*u,Y+5*u]);G.fillStyle='#7a4a2d';G.fillRect(X+7*u,Y+8*u,2*u,5*u);G.fillStyle='#e8573a';G.fillRect(X+6*u,Y+5*u,4*u,3*u);G.fillStyle='#f0c24b';G.fillRect(X+7*u,Y+4*u,2*u,3*u)}}
   else{G.fillStyle=h[4];G.fillRect(X,Y,T,T);G.fillStyle=h[2];if(x&&S.g[I(x-1,y)])G.fillRect(X,Y,3*u,T);if(x<S.w-1&&S.g[I(x+1,y)])G.fillRect(X+13*u,Y,3*u,T);if(y&&S.g[I(x,y-1)])G.fillRect(X,Y,T,3*u)}}
  for(const o of S.items){if(!seen(o.x,o.y))continue;const X=ox+o.x*T,Y=oy+o.y*T;if(o.k==='stairs'){G.fillStyle='#0a1718';G.fillRect(X,Y,T,T);['#f0d58a','#c9a95f','#8f7a4b','#57523d','#2b3431'].forEach((c,i)=>{G.fillStyle=c;G.fillRect(X+(1+i)*u,Y+(13-i*3)*u,(14-2*i)*u,2*u)})}else G.drawImage(SPR[o.open?'open':'chest'],X+u,Y+u,14*u,14*u)}
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(seen(x,y)&&!vis.has(I(x,y))){G.fillStyle='#06262a8c';G.fillRect(ox+x*T,oy+y*T,T,T)}
+ {const cx=ox+(px+.5)*T,cy=oy+(py+.5)*T,g=G.createRadialGradient(cx,cy,T*3,cx,cy,T*7.5);g.addColorStop(0,'#03141500');g.addColorStop(1,'#03141566');G.fillStyle=g;G.fillRect(0,0,W,H);G.globalCompositeOperation='lighter';
+  const gl=(x,y,r,c)=>{const q=G.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'#00000000');G.fillStyle=q;G.fillRect(x-r,y-r,2*r,2*r)};gl(cx,cy,T*4,'#ffa04c1e');for(const[a,b]of tor)gl(a,b,T*2.3,'#ffb05a34');G.globalCompositeOperation='source-over'}
  let live=0;const sprite=(n,x,y,f,flip,s=1)=>{const X=ox+x*T,Y=oy+y*T,w=14*u*s;G.fillStyle='#00000055';G.beginPath();G.ellipse(X+T/2,Y+14.500*u,5.500*u*s,1.800*u,0,0,7);G.fill();const im=f&&now-f<110?SPR[n].hit:SPR[n];if(f&&now-f<110)live=1;G.drawImage(im,X+T/2-w/2,Y+15*u-w,w,w)};
- for(const m of S.mons){if(!vis.has(I(m.x,m.y)))continue;const[x,y]=pos(m,m.id,now),s=m.boss?1.4:m.champ?1.15:1;sprite(m.t,x,y,m.flash,0,s);const X=ox+x*T,Y=oy+y*T;if(m.id===focus&&seeM().length>1){G.fillStyle='#f0c24b';for(const[a,b2]of[[0,0],[1,0],[0,1],[1,1]]){G.fillRect(X+a*12*u,Y+b2*14*u+u,4*u,u);G.fillRect(X+a*15*u,Y+b2*11*u+u,u,4*u)}}if(m.frz){G.fillStyle='#bff4ec77';G.fillRect(X+2*u,Y+2*u,12*u,13*u)}
+ for(const m of S.mons){if(!vis.has(I(m.x,m.y)))continue;let[x,y]=pos(m,m.id,now);const lt=(now-(m.lg||0))/180;if(lt>=0&&lt<1&&!calm){const k=Math.sin(lt*Math.PI)*.32;x+=Math.sign(p.x-m.x)*k;y+=Math.sign(p.y-m.y)*k;live=1}const s=m.boss?1.4:m.champ?1.15:1;sprite(m.t,x,y,m.flash,0,s);const X=ox+x*T,Y=oy+y*T;if(m.id===focus&&seeM().length>1){G.fillStyle='#f0c24b';for(const[a,b2]of[[0,0],[1,0],[0,1],[1,1]]){G.fillRect(X+a*12*u,Y+b2*14*u+u,4*u,u);G.fillRect(X+a*15*u,Y+b2*11*u+u,u,4*u)}}if(m.frz){G.fillStyle='#bff4ec77';G.fillRect(X+2*u,Y+2*u,12*u,13*u)}
   if(m.champ){const a=Y+(15-14*s-3)*u;G.fillStyle='#1b1620';G.fillRect(X+3*u,a-u,10*u,5*u);G.fillStyle='#f0c24b';G.fillRect(X+4*u,a+u,8*u,2*u);for(const k of[4,7,11])G.fillRect(X+k*u,a-u,(k===7?2:1)*u,2*u)}
   if(m.hp<m.max){G.fillStyle='#082223';G.fillRect(X+2*u,Y+14.500*u,12*u,2*u);G.fillStyle='#e8573a';G.fillRect(X+2.500*u,Y+15*u,11*u*Math.max(0,m.hp/m.max),u)}}
- sprite(p.c,px,py,p.flash);{const X=ox+px*T,Y=oy+py*T;const R4=(c,x,y,w,h)=>{G.fillStyle=c;G.fillRect(X+x*u,Y+y*u,w*u,h*u)};if(p.c==='fighter'){R4('#1b1620',13,2,3,9);R4('#f6f1de',14,3,1,6);R4('#f0c24b',13,9,3,1)}else if(p.c==='wizard'){R4('#5c3a25',14,4,1,11);R4('#8fe0d2',13,2,3,3)}else{R4('#9a673b',14,4,1,2);R4('#9a673b',15,6,1,4);R4('#9a673b',14,10,1,2);R4('#f6f1de',13,5,1,6)}}
+ const sw=vfxs.find(f=>f.k==='swing'&&now>=f.at&&now-f.at<DUR.swing);let lx=0,ly=0;if(sw&&!sw.spin){const k=Math.sin((now-sw.at)/DUR.swing*Math.PI)*.16;lx=Math.cos(sw.a)*k;ly=Math.sin(sw.a)*k}
+ G.globalAlpha=p.fx?.shadow?.45:1;sprite(p.c,px+lx,py+ly,p.flash);if(!sw){const X=ox+px*T,Y=oy+py*T;const R4=(c,x,y,w,h)=>{G.fillStyle=c;G.fillRect(X+x*u,Y+y*u,w*u,h*u)};if(p.c==='fighter'){R4('#1b1620',13,2,3,9);R4('#f6f1de',14,3,1,6);R4('#f0c24b',13,9,3,1)}else if(p.c==='wizard'){R4('#5c3a25',14,4,1,11);R4('#8fe0d2',13,2,3,3)}else{R4('#9a673b',14,4,1,2);R4('#9a673b',15,6,1,4);R4('#9a673b',14,10,1,2);R4('#f6f1de',13,5,1,6)}}
+ G.globalAlpha=1;if(drawFx(now,ox,oy,u))live=1;
  if(shot){const t=(now-shot.at)/170;if(t<1){live=1;const x=ox+(shot.x0+(shot.x1-shot.x0)*t+.5)*T,y=oy+(shot.y0+(shot.y1-shot.y0)*t+.5)*T;G.fillStyle=shot.c;G.beginPath();G.arc(x,y,2.500*u,0,7);G.fill()}else if(t<2&&shot.big){live=1;G.globalAlpha=2-t;G.fillStyle='#ff8a3d';G.beginPath();G.arc(ox+(shot.x1+.5)*T,oy+(shot.y1+.5)*T,T*1.5*(t-.2),0,7);G.fill();G.globalAlpha=1}else shot=null}
  G.imageSmoothingEnabled=true;const puff=(x,y,a,im=cloud)=>{const r=hash(x,y),z=T*(im===tuft?1.6+r*1.6:1.75+r*.5);G.globalAlpha=a;G.drawImage(im,ox+(x+.5)*T-z/2+(r-.5)*T*.3,oy+(y+.5)*T-z/2,z,z);G.globalAlpha=1};
  for(let y=y0-1;y<=y1;y++)for(let x=x0-1;x<=x1;x++)if(!seen(x,y)&&[-1,0,1].some(i=>seen(x+i,y-1)||seen(x+i,y)||seen(x+i,y+1)))puff(x,y,1);
@@ -479,7 +507,23 @@ function frame(now){raf=0;const W=cv.width,H=cv.height;G.imageSmoothingEnabled=f
  floats=floats.filter(f=>now-f.at<850);for(const f of floats){live=1;const t=Math.max(0,(now-f.at)/850),x=ox+(f.x+.5)*T,y=oy+(f.y+.1)*T-(calm?0:t*T*.8);G.globalAlpha=t>.6?(1-t)*2.5:1;G.strokeText(f.t,x,y);G.fillStyle=f.c;G.fillText(f.t,x,y);G.globalAlpha=1}
  if(p.x!==lastm.x||p.y!==lastm.y||S.f!==lastm.f||S.turn!==lastm.t){lastm={x:p.x,y:p.y,f:S.f,t:S.turn};const c=$('minic'),k=4;plot(c,k,100/k-p.x-.5,100/k-p.y-.5)}
  if(live||Object.keys(anim).length&&!calm)draw()}
-let lastm={},focus=0;
+let lastm={},focus=0,vfxs=[];
+const DUR={swing:210,cast:480,bolt:300,ring:460,spark:720,stream:520,meteor:430};
+function vfx(o){if(calm)return;o.at=performance.now()+(o.delay||0);vfxs.push(o);if(vfxs.length>60)vfxs.shift();draw()}
+function drawFx(now,ox,oy,u){let live=0;vfxs=vfxs.filter(f=>now-f.at<DUR[f.k]);
+ for(const f of vfxs){const t=(now-f.at)/DUR[f.k];live=1;if(t<0)continue;const cx=ox+(f.x+.5)*T,cy=oy+(f.y+.5)*T;G.save();
+  if(f.k==='swing'){const a=f.spin?f.a+t*Math.PI*2.2:f.a-1.4+t*2.8,a0=f.spin?a-2.2:f.a-1.4;G.translate(cx,cy+u);G.globalAlpha=1-t*t;G.strokeStyle='#ffffff';G.lineWidth=2.5*u;G.lineCap='round';G.beginPath();G.arc(0,0,13*u,Math.max(a0,a-1.7),a);G.stroke();G.globalAlpha=1;G.rotate(a);
+   if(f.c==='wizard'){G.fillStyle='#7a4a2d';G.fillRect(2*u,-u,11*u,2*u);G.fillStyle='#8fe0d2';G.fillRect(12*u,-2*u,3*u,4*u)}else{G.fillStyle='#cfc9b8';G.fillRect(5*u,-u,9*u,2*u);G.fillStyle='#ffffff';G.fillRect(5*u,-u,9*u,u);G.fillStyle='#f0c24b';G.fillRect(4*u,-3*u,u,6*u);G.fillStyle='#5c3a25';G.fillRect(2*u,-u,2*u,2*u)}}
+  else if(f.k==='cast'){G.translate(cx,cy+5*u);G.scale(1,.45);G.globalAlpha=1-t;G.strokeStyle=f.c;G.lineWidth=2*u;const r=(7+5*t)*u;G.beginPath();G.arc(0,0,r,0,7);G.stroke();G.rotate(t*3);G.fillStyle=f.c;for(let i=0;i<6;i++){G.rotate(Math.PI/3);G.fillRect(r-1.5*u,-1.5*u,3*u,3*u)}
+   G.setTransform(1,0,0,1,0,0);for(let i=0;i<9;i++){const h=hash(i,5),x=cx+(h-.5)*13*u,y=cy+6*u-((t+h)%1)*18*u;G.fillRect(x,y,1.5*u,1.5*u)}G.globalCompositeOperation='lighter';const g=G.createRadialGradient(cx,cy,0,cx,cy,T);g.addColorStop(0,f.c+'60');g.addColorStop(1,f.c+'00');G.fillStyle=g;G.fillRect(cx-T,cy-T,2*T,2*T)}
+  else if(f.k==='bolt'){G.globalAlpha=t<.5?1:2-2*t;G.lineJoin='round';G.lineCap='round';let x0=cx,y0=cy;for(const[tx,ty]of f.pts){const x1=ox+(tx+.5)*T,y1=oy+(ty+.5)*T,pa=[];for(let i=0;i<=8;i++){const q=i/8,j=i&&i<8;pa.push([x0+(x1-x0)*q+(j?(hash(i+tx,ty+(t*6|0))-.5)*T*.55:0),y0+(y1-y0)*q+(j?(hash(ty+(t*6|0),i+tx)-.5)*T*.55:0)])}
+   for(const[w,c]of[[4*u,f.c],[1.5*u,'#ffffff']]){G.strokeStyle=c;G.lineWidth=w;G.beginPath();pa.forEach(([a,b],i)=>i?G.lineTo(a,b):G.moveTo(a,b));G.stroke()}x0=x1;y0=y1}}
+  else if(f.k==='ring'){const R=(f.in?1-t*.6:t)*f.r*T+T*.25;G.globalAlpha=1-t;G.strokeStyle=f.c;G.lineWidth=(f.w||2)*u;G.beginPath();G.arc(cx,cy,R,0,7);G.stroke();if(f.w){G.globalAlpha=(1-t)*.22;G.fillStyle=f.c;G.fill()}}
+  else if(f.k==='spark'){G.fillStyle=f.c;for(let i=0;i<14;i++){const h=hash(i,7),h2=hash(i,13),x=cx+(h-.5)*15*u+Math.sin(t*6+i)*u,y=cy+6*u-t*(.5+h2*.7)*22*u,z=(i%2?2:1.2)*u;G.globalAlpha=(1-t)*(i%3?1:.6);G.fillRect(x-z/2,y-z/2,z,z)}}
+  else if(f.k==='stream'){const x1=ox+(f.tx+.5)*T,y1=oy+(f.ty+.5)*T;G.fillStyle=f.c;G.globalAlpha=Math.min(1,(1-t)*2.5);for(let i=0;i<16;i++){const q=(t*1.3+i/16)%1;G.fillRect(cx+(x1-cx)*q+Math.sin(q*9+i)*3*u-u,cy+(y1-cy)*q+Math.cos(q*7+i)*3*u-u,2*u,2*u)}}
+  else if(f.k==='meteor'){if(t<.65){const q=t/.65,x=cx+(1-q)*T*3,y=cy-(1-q)*T*5;G.globalAlpha=.45;G.fillStyle='#ff8a3d';G.beginPath();G.arc(x+T*.35,y-T*.55,3*u,0,7);G.fill();G.globalAlpha=1;G.fillStyle='#ffd27a';G.beginPath();G.arc(x,y,4*u,0,7);G.fill()}
+   else{const q=(t-.65)/.35;G.globalAlpha=1-q;G.fillStyle='#ff6a1e';G.beginPath();G.arc(cx,cy,T*(.3+.9*q),0,7);G.fill();G.fillStyle='#ffd27a';G.beginPath();G.arc(cx,cy,T*.5*(1-q),0,7);G.fill()}}
+  G.restore()}return live}
 function plot(c,k,dx,dy){const g=c.getContext('2d'),h=HUE[Math.floor((S.f-1)/2)%HUE.length],q=(x,y,s,col)=>{g.fillStyle=col;g.fillRect((x+dx)*k-s,(y+dy)*k-s,k+2*s,k+2*s)};g.fillStyle='#d3e2d8';g.fillRect(0,0,c.width,c.height);
  for(let y=0;y<S.h;y++)for(let x=0;x<S.w;x++)if(S.seen[I(x,y)])q(x,y,.3,S.g[I(x,y)]?h[2]:'#123f3f');
  for(const o of S.items)if(S.seen[I(o.x,o.y)]&&!o.open)q(o.x,o.y,1,o.k==='stairs'?'#f0a800':'#7a3f14');
